@@ -30,11 +30,14 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--lambdas', type=float, nargs='+', required=True)
     ap.add_argument('--main_lambda', type=float, required=True)
+    ap.add_argument('--node_gain_lambda', type=float, default=None,
+                    help='λ for node gain (default: --main_lambda)')
     ap.add_argument('--existing_trainer_pattern',
                     default='~/sclembas_rep/data/processed/Kang_fold{fold}trainer_actual.pickle')
     ap.add_argument('--outdir', default='configs/kang')
     args = ap.parse_args()
     os.makedirs(args.outdir, exist_ok=True)
+    ng_lam = args.main_lambda if args.node_gain_lambda is None else args.node_gain_lambda
 
     runs = []
     for fold in range(5):
@@ -45,12 +48,12 @@ def main():
         runs.append(dict(variant='delta_A', fold=0, seed=888, lambda_L1=lam,
                          run_name=f'kang_f0_deltaA_lam{lam_tag(lam)}_s888',
                          priority=1 if lam == args.main_lambda else 2))
-    runs.append(dict(variant='node_gain', fold=0, seed=888, lambda_L1=args.main_lambda,
-                     run_name=f'kang_f0_nodegain_lam{lam_tag(args.main_lambda)}_s888', priority=1))
+    runs.append(dict(variant='node_gain', fold=0, seed=888, lambda_L1=ng_lam,
+                     run_name=f'kang_f0_nodegain_lam{lam_tag(ng_lam)}_s888', priority=1))
     for fold in range(1, 5):
-        for variant, tag in (('delta_A', 'deltaA'), ('node_gain', 'nodegain')):
-            runs.append(dict(variant=variant, fold=fold, seed=888, lambda_L1=args.main_lambda,
-                             run_name=f'kang_f{fold}_{tag}_lam{lam_tag(args.main_lambda)}_s888', priority=3))
+        for variant, tag, lam in (('delta_A', 'deltaA', args.main_lambda), ('node_gain', 'nodegain', ng_lam)):
+            runs.append(dict(variant=variant, fold=fold, seed=888, lambda_L1=lam,
+                             run_name=f'kang_f{fold}_{tag}_lam{lam_tag(lam)}_s888', priority=3))
     for fold in range(5):
         runs.append(dict(variant='scLEMBAS', fold=fold, seed=889, lambda_L1=0.0,
                          run_name=f'kang_f{fold}_scLEMBAS_s889', priority=4))

@@ -1,0 +1,13 @@
+dataset: Kang
+sclembas_path: ~/sclembas_rep/scLEMBAS
+kang_notebook_dir: ~/sclembas_rep/work_notebooks/Kang_2017
+out_dir: ~/sclembas_rep/edge_results
+notes: 'All other hyperparameters: Kang_utils.initialize_mod_and_trainer at scLEMBAS
+  32d362b'
+variant: eval_existing
+fold: 3
+seed: 888
+lambda_L1: 0.0
+existing_trainer: ~/sclembas_rep/data/processed/Kang_fold3trainer_actual.pickle
+run_name: kang_f3_scLEMBAS_s888_existing
+priority: 0
