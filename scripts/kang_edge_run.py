@@ -98,6 +98,9 @@ def main():
             fold=fold, adversarial_penalty=True, randomize=False, seed=seed)
         if args.epochs is not None:
             trainer.hyper_params['max_epochs'] = args.epochs
+        # efficiency option only; identical results (tests/test_dense_impl.py)
+        if hasattr(mod.signaling_network, 'steady_state_impl'):
+            mod.signaling_network.steady_state_impl = cfg.get('steady_state_impl', 'edge_list')
 
         if args.probe_grad:
             probe_gradients(mod, trainer, out)
