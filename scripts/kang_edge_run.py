@@ -12,6 +12,8 @@ Variants (config key `variant`):
     scLEMBAS       use_delta_A=False: identical to upstream (control for code changes / seed)
     delta_A        free per-edge cell-type adjustment ΔA(c)        (proposed model)
     node_gain      per-node gain on incoming signal, ΔA(c) = diag(γ_c)·A  (node-level control)
+    edge_only      ΔA(c) with b_cat(c) removed: ΔA is the only explicit cell-type channel
+    no_context     shared A only, no b_cat(c) and no ΔA (reference for edge_only)
     eval_existing  no training: load an already trained upstream trainer pickle and score it
                    with the same prediction and EMD code (per-condition baseline numbers)
 
@@ -91,7 +93,8 @@ def main():
     else:
         Kang_utils.SignalingModel = functools.partial(
             SignalingModelDeltaA, cell_type_key=cat_col, delta_A_lambda_L1=lam,
-            use_delta_A=(variant != 'scLEMBAS'),
+            use_delta_A=(variant not in ('scLEMBAS', 'no_context')),
+            use_cat_bias=(variant not in ('edge_only', 'no_context')),
             context_type=('node_gain' if variant == 'node_gain' else 'delta_A'))
         Kang_utils.TrainSC = TrainSCDeltaA
         mod, trainer = Kang_utils.initialize_mod_and_trainer(

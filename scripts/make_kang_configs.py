@@ -7,6 +7,7 @@ Run plan (fold indices 0-4 are the published splits; fold 0 is the λ-selection 
   * folds 1-4: ΔA and node gain at --main_lambda
   * folds 0-4: score the existing upstream scLEMBAS models (eval_existing)
   * folds 0-4: scLEMBAS retrained through this code with seed 889 (seed-to-seed noise)
+  * fold 0: edge only (ΔA at --main_lambda, no b_cat) and no context (no ΔA, no b_cat)
 """
 import argparse
 import os
@@ -50,6 +51,10 @@ def main():
                          priority=1 if lam == args.main_lambda else 2))
     runs.append(dict(variant='node_gain', fold=0, seed=888, lambda_L1=ng_lam,
                      run_name=f'kang_f0_nodegain_lam{lam_tag(ng_lam)}_s888', priority=1))
+    runs.append(dict(variant='edge_only', fold=0, seed=888, lambda_L1=args.main_lambda,
+                     run_name=f'kang_f0_edgeonly_lam{lam_tag(args.main_lambda)}_s888', priority=1))
+    runs.append(dict(variant='no_context', fold=0, seed=888, lambda_L1=0.0,
+                     run_name='kang_f0_nocontext_s888', priority=1))
     for fold in range(1, 5):
         for variant, tag, lam in (('delta_A', 'deltaA', args.main_lambda), ('node_gain', 'nodegain', ng_lam)):
             runs.append(dict(variant=variant, fold=fold, seed=888, lambda_L1=lam,

@@ -313,3 +313,29 @@ def test_training_runs(monkeypatch):
     stats = trainer.stats['train']
     assert 'sn_param_reg_delta_A_L1_loss' in stats.columns
     assert (stats['sn_param_reg_delta_A_L1_loss'].iloc[-1] > 0)
+
+
+@pytest.mark.parametrize('use_delta_A', [True, False])
+def test_training_runs_without_cat_bias(monkeypatch, use_delta_A):
+    """'edge only' (ΔA, no b_cat) and 'no context' (neither) train with the upstream loop,
+    and b_cat stays out of the output."""
+    if not torch.cuda.is_available():
+        monkeypatch.setattr(torch.cuda, 'empty_cache', lambda: None)
+        monkeypatch.setattr(torch.cuda, 'ipc_collect', lambda: None)
+    mod, obs = build(lam=1e-4, use_delta_A=use_delta_A, use_cat_bias=False)
+    mod.input_layer.weights.requires_grad = False
+    mod.signaling_network.prescale_weights(target_radius=0.9)
+    trainer = make_trainer(mod, obs)
+    trainer.train_model(verbose=False)
+    sn = trainer.mod.signaling_network
+    assert torch.isfinite(sn.weights).all()
+    if use_delta_A:
+        assert torch.count_nonzero(sn.delta_A) > 0
+    X, cov, expr = batch_tensors(trainer.mod, obs)
+    trainer.mod.eval()
+    Y1, _, _ = run_forward(trainer.mod, X, cov, expr)
+    with torch.no_grad():
+        for emb in sn.cat_embeddings.values():
+            emb.weight.add_(1.0)
+    Y2, _, _ = run_forward(trainer.mod, X, cov, expr)
+    torch.testing.assert_close(Y1, Y2)
