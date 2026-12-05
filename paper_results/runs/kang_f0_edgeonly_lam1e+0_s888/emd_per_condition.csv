@@ -1,0 +1,11 @@
+run_name,fold,variant,lambda_L1,seed,mode,condition,emd
+kang_f0_edgeonly_lam1e+0_s888,0,edge_only,1.0,888,full,CD16 Mono^CTRL,55.107269287109375
+kang_f0_edgeonly_lam1e+0_s888,0,edge_only,1.0,888,full,CD4 Memory T^STIM,76.31910705566406
+kang_f0_edgeonly_lam1e+0_s888,0,edge_only,1.0,888,full,CD4 Naive T^CTRL,87.15676879882812
+kang_f0_edgeonly_lam1e+0_s888,0,edge_only,1.0,888,full,DC^STIM,47.32779312133789
+kang_f0_edgeonly_lam1e+0_s888,0,edge_only,1.0,888,full,Mean EMD Loss,66.47773742675781
+kang_f0_edgeonly_lam1e+0_s888,0,edge_only,1.0,888,context_off,CD16 Mono^CTRL,55.110538482666016
+kang_f0_edgeonly_lam1e+0_s888,0,edge_only,1.0,888,context_off,CD4 Memory T^STIM,76.3125991821289
+kang_f0_edgeonly_lam1e+0_s888,0,edge_only,1.0,888,context_off,CD4 Naive T^CTRL,87.15306091308594
+kang_f0_edgeonly_lam1e+0_s888,0,edge_only,1.0,888,context_off,DC^STIM,47.3223991394043
+kang_f0_edgeonly_lam1e+0_s888,0,edge_only,1.0,888,context_off,Mean EMD Loss,66.47464752197266

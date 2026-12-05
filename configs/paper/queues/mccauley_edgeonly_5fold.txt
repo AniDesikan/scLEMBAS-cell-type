@@ -1,0 +1,5 @@
+configs/paper/mccauley/mccauley_m5_f0_edgeonly_lam1e-4_s888.yaml
+configs/paper/mccauley/mccauley_m5_f1_edgeonly_lam1e-4_s888.yaml
+configs/paper/mccauley/mccauley_m5_f2_edgeonly_lam1e-4_s888.yaml
+configs/paper/mccauley/mccauley_m5_f3_edgeonly_lam1e-4_s888.yaml
+configs/paper/mccauley/mccauley_m5_f4_edgeonly_lam1e-4_s888.yaml

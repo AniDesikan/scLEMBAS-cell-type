@@ -1,0 +1,81 @@
+run_name,fold,variant,lambda_L1,seed,mode,condition,emd
+parse_f0_edgeonly_lam1e-1_s888,0,edge_only,0.1,888,full,B Intermediate/Memory^HGF,63.4232177734375
+parse_f0_edgeonly_lam1e-1_s888,0,edge_only,0.1,888,full,B Naive^FGF2,67.71798706054688
+parse_f0_edgeonly_lam1e-1_s888,0,edge_only,0.1,888,full,B Naive^IL13,68.06474304199219
+parse_f0_edgeonly_lam1e-1_s888,0,edge_only,0.1,888,full,CD14 Mono^IFNG,47.37036895751953
+parse_f0_edgeonly_lam1e-1_s888,0,edge_only,0.1,888,full,CD14 Mono^TNFA,49.97072982788086
+parse_f0_edgeonly_lam1e-1_s888,0,edge_only,0.1,888,full,CD16 Mono^HGF,43.050899505615234
+parse_f0_edgeonly_lam1e-1_s888,0,edge_only,0.1,888,full,CD16 Mono^IL13,45.6826171875
+parse_f0_edgeonly_lam1e-1_s888,0,edge_only,0.1,888,full,CD4 Memory^FGF2,79.50750732421875
+parse_f0_edgeonly_lam1e-1_s888,0,edge_only,0.1,888,full,CD4 Memory^LEP,83.2777099609375
+parse_f0_edgeonly_lam1e-1_s888,0,edge_only,0.1,888,full,CD4 Naive^EGF,67.21908569335938
+parse_f0_edgeonly_lam1e-1_s888,0,edge_only,0.1,888,full,CD4 Naive^HGF,67.71809387207031
+parse_f0_edgeonly_lam1e-1_s888,0,edge_only,0.1,888,full,CD4 Naive^IFNA1,66.55711364746094
+parse_f0_edgeonly_lam1e-1_s888,0,edge_only,0.1,888,full,CD4 Naive^OSM,67.08419799804688
+parse_f0_edgeonly_lam1e-1_s888,0,edge_only,0.1,888,full,CD4 Naive^TNFA,70.14807891845703
+parse_f0_edgeonly_lam1e-1_s888,0,edge_only,0.1,888,full,CD8 Memory^FGF2,83.96502685546875
+parse_f0_edgeonly_lam1e-1_s888,0,edge_only,0.1,888,full,CD8 Memory^IFNG,83.40203857421875
+parse_f0_edgeonly_lam1e-1_s888,0,edge_only,0.1,888,full,CD8 Memory^TGFB1,83.0663070678711
+parse_f0_edgeonly_lam1e-1_s888,0,edge_only,0.1,888,full,CD8 Memory^TNFA,85.68042755126953
+parse_f0_edgeonly_lam1e-1_s888,0,edge_only,0.1,888,full,CD8 Naive^FGF2,66.12924194335938
+parse_f0_edgeonly_lam1e-1_s888,0,edge_only,0.1,888,full,CD8 Naive^OSM,66.71446228027344
+parse_f0_edgeonly_lam1e-1_s888,0,edge_only,0.1,888,full,MAIT^IFNB1,81.10881042480469
+parse_f0_edgeonly_lam1e-1_s888,0,edge_only,0.1,888,full,MAIT^OSM,76.34762573242188
+parse_f0_edgeonly_lam1e-1_s888,0,edge_only,0.1,888,full,NK CD56bright^EGF,73.28373718261719
+parse_f0_edgeonly_lam1e-1_s888,0,edge_only,0.1,888,full,NK CD56bright^HGF,73.2366943359375
+parse_f0_edgeonly_lam1e-1_s888,0,edge_only,0.1,888,full,NK CD56bright^TGFB1,72.2979736328125
+parse_f0_edgeonly_lam1e-1_s888,0,edge_only,0.1,888,full,NK CD56bright^TNFA,77.03648376464844
+parse_f0_edgeonly_lam1e-1_s888,0,edge_only,0.1,888,full,NKT^LEP,79.50218200683594
+parse_f0_edgeonly_lam1e-1_s888,0,edge_only,0.1,888,full,NK^EGF,77.66748046875
+parse_f0_edgeonly_lam1e-1_s888,0,edge_only,0.1,888,full,NK^FGF2,76.7492446899414
+parse_f0_edgeonly_lam1e-1_s888,0,edge_only,0.1,888,full,NK^IL17A,77.697265625
+parse_f0_edgeonly_lam1e-1_s888,0,edge_only,0.1,888,full,NK^OSM,78.26456451416016
+parse_f0_edgeonly_lam1e-1_s888,0,edge_only,0.1,888,full,NK^TNFA,80.15990447998047
+parse_f0_edgeonly_lam1e-1_s888,0,edge_only,0.1,888,full,Treg^FGF2,68.35032653808594
+parse_f0_edgeonly_lam1e-1_s888,0,edge_only,0.1,888,full,Treg^HGF,69.13909912109375
+parse_f0_edgeonly_lam1e-1_s888,0,edge_only,0.1,888,full,Treg^TGFB1,69.06759643554688
+parse_f0_edgeonly_lam1e-1_s888,0,edge_only,0.1,888,full,cDC^EGF,38.86576843261719
+parse_f0_edgeonly_lam1e-1_s888,0,edge_only,0.1,888,full,cDC^OSM,40.920066833496094
+parse_f0_edgeonly_lam1e-1_s888,0,edge_only,0.1,888,full,pDC^EGF,46.69825744628906
+parse_f0_edgeonly_lam1e-1_s888,0,edge_only,0.1,888,full,pDC^TNFA,51.168548583984375
+parse_f0_edgeonly_lam1e-1_s888,0,edge_only,0.1,888,full,Mean EMD Loss,68.2900390625
+parse_f0_edgeonly_lam1e-1_s888,0,edge_only,0.1,888,context_off,B Intermediate/Memory^HGF,63.57471466064453
+parse_f0_edgeonly_lam1e-1_s888,0,edge_only,0.1,888,context_off,B Naive^FGF2,67.90097045898438
+parse_f0_edgeonly_lam1e-1_s888,0,edge_only,0.1,888,context_off,B Naive^IL13,68.2147216796875
+parse_f0_edgeonly_lam1e-1_s888,0,edge_only,0.1,888,context_off,CD14 Mono^IFNG,47.68608093261719
+parse_f0_edgeonly_lam1e-1_s888,0,edge_only,0.1,888,context_off,CD14 Mono^TNFA,50.17543029785156
+parse_f0_edgeonly_lam1e-1_s888,0,edge_only,0.1,888,context_off,CD16 Mono^HGF,43.24478530883789
+parse_f0_edgeonly_lam1e-1_s888,0,edge_only,0.1,888,context_off,CD16 Mono^IL13,45.86125183105469
+parse_f0_edgeonly_lam1e-1_s888,0,edge_only,0.1,888,context_off,CD4 Memory^FGF2,79.43008422851562
+parse_f0_edgeonly_lam1e-1_s888,0,edge_only,0.1,888,context_off,CD4 Memory^LEP,83.31803131103516
+parse_f0_edgeonly_lam1e-1_s888,0,edge_only,0.1,888,context_off,CD4 Naive^EGF,67.15894317626953
+parse_f0_edgeonly_lam1e-1_s888,0,edge_only,0.1,888,context_off,CD4 Naive^HGF,67.65618896484375
+parse_f0_edgeonly_lam1e-1_s888,0,edge_only,0.1,888,context_off,CD4 Naive^IFNA1,66.44024658203125
+parse_f0_edgeonly_lam1e-1_s888,0,edge_only,0.1,888,context_off,CD4 Naive^OSM,67.02230834960938
+parse_f0_edgeonly_lam1e-1_s888,0,edge_only,0.1,888,context_off,CD4 Naive^TNFA,70.10846710205078
+parse_f0_edgeonly_lam1e-1_s888,0,edge_only,0.1,888,context_off,CD8 Memory^FGF2,83.9498519897461
+parse_f0_edgeonly_lam1e-1_s888,0,edge_only,0.1,888,context_off,CD8 Memory^IFNG,83.40811157226562
+parse_f0_edgeonly_lam1e-1_s888,0,edge_only,0.1,888,context_off,CD8 Memory^TGFB1,83.0403823852539
+parse_f0_edgeonly_lam1e-1_s888,0,edge_only,0.1,888,context_off,CD8 Memory^TNFA,85.74087524414062
+parse_f0_edgeonly_lam1e-1_s888,0,edge_only,0.1,888,context_off,CD8 Naive^FGF2,66.01924133300781
+parse_f0_edgeonly_lam1e-1_s888,0,edge_only,0.1,888,context_off,CD8 Naive^OSM,66.60707092285156
+parse_f0_edgeonly_lam1e-1_s888,0,edge_only,0.1,888,context_off,MAIT^IFNB1,82.36383056640625
+parse_f0_edgeonly_lam1e-1_s888,0,edge_only,0.1,888,context_off,MAIT^OSM,79.8154067993164
+parse_f0_edgeonly_lam1e-1_s888,0,edge_only,0.1,888,context_off,NK CD56bright^EGF,73.26480865478516
+parse_f0_edgeonly_lam1e-1_s888,0,edge_only,0.1,888,context_off,NK CD56bright^HGF,73.2208023071289
+parse_f0_edgeonly_lam1e-1_s888,0,edge_only,0.1,888,context_off,NK CD56bright^TGFB1,72.25299072265625
+parse_f0_edgeonly_lam1e-1_s888,0,edge_only,0.1,888,context_off,NK CD56bright^TNFA,77.06332397460938
+parse_f0_edgeonly_lam1e-1_s888,0,edge_only,0.1,888,context_off,NKT^LEP,79.56736755371094
+parse_f0_edgeonly_lam1e-1_s888,0,edge_only,0.1,888,context_off,NK^EGF,77.70567321777344
+parse_f0_edgeonly_lam1e-1_s888,0,edge_only,0.1,888,context_off,NK^FGF2,76.78768157958984
+parse_f0_edgeonly_lam1e-1_s888,0,edge_only,0.1,888,context_off,NK^IL17A,77.7687759399414
+parse_f0_edgeonly_lam1e-1_s888,0,edge_only,0.1,888,context_off,NK^OSM,78.315185546875
+parse_f0_edgeonly_lam1e-1_s888,0,edge_only,0.1,888,context_off,NK^TNFA,80.25181579589844
+parse_f0_edgeonly_lam1e-1_s888,0,edge_only,0.1,888,context_off,Treg^FGF2,68.20044708251953
+parse_f0_edgeonly_lam1e-1_s888,0,edge_only,0.1,888,context_off,Treg^HGF,68.9779052734375
+parse_f0_edgeonly_lam1e-1_s888,0,edge_only,0.1,888,context_off,Treg^TGFB1,68.9255599975586
+parse_f0_edgeonly_lam1e-1_s888,0,edge_only,0.1,888,context_off,cDC^EGF,38.821372985839844
+parse_f0_edgeonly_lam1e-1_s888,0,edge_only,0.1,888,context_off,cDC^OSM,40.887935638427734
+parse_f0_edgeonly_lam1e-1_s888,0,edge_only,0.1,888,context_off,pDC^EGF,46.676109313964844
+parse_f0_edgeonly_lam1e-1_s888,0,edge_only,0.1,888,context_off,pDC^TNFA,51.243934631347656
+parse_f0_edgeonly_lam1e-1_s888,0,edge_only,0.1,888,context_off,Mean EMD Loss,68.42739868164062

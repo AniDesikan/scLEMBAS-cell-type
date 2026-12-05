@@ -1,0 +1,6 @@
+run_name,fold,variant,lambda_L1,seed,mode,condition,emd
+kang_f2_scLEMBAS_s888_existing,2,eval_existing,0.0,888,full,B Activated^STIM,64.91162109375
+kang_f2_scLEMBAS_s888_existing,2,eval_existing,0.0,888,full,B^CTRL,71.66413879394531
+kang_f2_scLEMBAS_s888_existing,2,eval_existing,0.0,888,full,CD4 Naive T^STIM,78.22637939453125
+kang_f2_scLEMBAS_s888_existing,2,eval_existing,0.0,888,full,NK^CTRL,86.36532592773438
+kang_f2_scLEMBAS_s888_existing,2,eval_existing,0.0,888,full,Mean EMD Loss,75.2918701171875

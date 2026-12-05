@@ -1,0 +1,5 @@
+run_name,fold,variant,lambda_L1,seed,mode,condition,emd
+mccauley_m5_f2_scLEMBAS_s888,2,scLEMBAS,0.0,888,full,Basal^IFNG,56.846214294433594
+mccauley_m5_f2_scLEMBAS_s888,2,scLEMBAS,0.0,888,full,Club^BMP4,56.67835998535156
+mccauley_m5_f2_scLEMBAS_s888,2,scLEMBAS,0.0,888,full,Goblet^IFNA2,53.11711502075195
+mccauley_m5_f2_scLEMBAS_s888,2,scLEMBAS,0.0,888,full,Mean EMD Loss,55.54723358154297

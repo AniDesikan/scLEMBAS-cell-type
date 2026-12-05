@@ -91,13 +91,17 @@ def main():
     else:
         Kang_utils.SignalingModel = functools.partial(
             SignalingModelDeltaA, cell_type_key=cat_col, delta_A_lambda_L1=lam,
-            use_delta_A=(variant != 'scLEMBAS'),
+            use_delta_A=(variant not in ('scLEMBAS', 'no_context')),
+            use_cat_bias=(variant not in ('edge_only', 'no_context')),
             context_type=('node_gain' if variant == 'node_gain' else 'delta_A'))
         Kang_utils.TrainSC = TrainSCDeltaA
         mod, trainer = Kang_utils.initialize_mod_and_trainer(
             fold=fold, adversarial_penalty=True, randomize=False, seed=seed)
         if args.epochs is not None:
             trainer.hyper_params['max_epochs'] = args.epochs
+        # efficiency option only; identical results (tests/test_dense_impl.py)
+        if hasattr(mod.signaling_network, 'steady_state_impl'):
+            mod.signaling_network.steady_state_impl = cfg.get('steady_state_impl', 'edge_list')
 
         if args.probe_grad:
             probe_gradients(mod, trainer, out)

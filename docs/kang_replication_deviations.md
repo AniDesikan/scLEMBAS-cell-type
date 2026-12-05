@@ -1,0 +1,10 @@
+# Kang replication: deviations from the published code (scLEMBAS @ 32d362b)
+
+All fixes were made in a working copy of the notebooks on the Spark (~/sclembas_rep/work_notebooks); the upstream clone is untouched.
+
+1. Training: Kang_utils.py:380 names the ligand input column 'STIM', but the published Kang_sn_ppis.csv has no STIM node; the ligand node is IFNB1 (as in notebooks 02 and 05A). SignalingModel drops input columns that are not network nodes, so training crashed (IndexError, bionetwork.py:684). Fix: column renamed to 'IFNB1'.
+2. Prediction: scLEMBAS/predict.py reads perturbation labels from mod.X_in.columns and expects 'STIM' to match the condition labels. After fix 1 this fails ("control condition ... not in the train conditions"). Fix: relabel mod.X_in column IFNB1 -> STIM after loading each trained model (label only; the input node stays IFNB1). Net effect: upstream training and prediction code disagree on this name.
+3. 05A calls project_umap_global, which needs a fitted UMAP model absent from the Zenodo Kang_tf_activity.h5ad (KeyError 'umap_mod'). Its output is discarded on the next line, so the call was skipped. Visualization only; EMD is computed before it.
+4. Not run: 'noadv' model and RF/linear/mean pseudobulk baselines (RF needs Csendes GO files not on Zenodo). Linear and mean are planned after the main runs.
+5. Metric: geomloss SamplesLoss("sinkhorn", p=2, blur=0.05), i.e. entropic OT with squared-Euclidean cost, not exact Wasserstein-1.
+6. The 'random' (permuted-label) baseline does not break the network wiring. randomize=True reorders y_out columns but names stay attached; ProjectOutput selects TF nodes by name, so training fits each TF at its correct node. At prediction, scLEMBAS/predict.py:380 relabels outputs (in permuted order) with sorted TF names, so the scored 'random' predictions are a correctly trained model with shuffled TF labels. It is a TF-identity negative control, not a test of network topology. (Code reading, confirmed independently on the Spark; empirical check pending: training curves should match the actual model.)

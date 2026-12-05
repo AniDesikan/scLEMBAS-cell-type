@@ -167,6 +167,11 @@ class BioNetSCDeltaA(BioNetSC):
         # ablation, "context off"). Never set during training.
         self._context_disabled = False
 
+        # How (A + ΔA(c)) · h is computed: 'edge_list' (gather / scatter-add over edges) or
+        # 'dense_per_type' (one dense product per cell type in the batch). Same result; the
+        # dense version is faster when there are few cell types.
+        self.steady_state_impl = 'edge_list'
+
         # Cell types of the most recent batch passed through `forward` / `forward_no_bg`. Used
         # only by `get_SS_loss`, which upstream calls right after the forward pass with that
         # batch's states but without its covariates.
@@ -274,6 +279,8 @@ class BioNetSCDeltaA(BioNetSC):
         test checks this numerically against the dense matrix.
         """
         add_delta = self.has_context and (cell_type_idx is not None) and not self._context_disabled
+        if add_delta and getattr(self, 'steady_state_impl', 'edge_list') == 'dense_per_type':
+            return self._run_to_steady_state_dense(X_bias, cell_type_idx)
         if add_delta:
             # ΔA value of every edge for every cell's cell type, shape (E, B). Constant over
             # iterations, so it is gathered once here.
@@ -300,6 +307,43 @@ class BioNetSCDeltaA(BioNetSC):
                 if diff.lt(self.bionet_params['tolerance']):
                     break
         return X_new, t
+
+    def _run_to_steady_state_dense(self, X_bias: torch.Tensor, cell_type_idx: torch.Tensor):
+        """Same iteration as `_run_to_steady_state`, computed with one dense matrix per cell type.
+
+        Efficiency change only (CLAUDE.md rule 3): the result equals the edge-list version up
+        to floating-point summation order; `tests/test_dense_impl.py` checks outputs and
+        gradients. The batch is sorted by cell type once, so each iteration is one dense
+        (A + ΔA(c)) · h_c product per cell type present, instead of a gather and a scatter-add
+        over all E edges and B cells. The per-step cost is then close to upstream's single
+        dense product, whose iteration count grows to max_steps during training.
+        """
+        order = torch.argsort(cell_type_idx, stable=True)
+        inverse = torch.empty_like(order)
+        inverse[order] = torch.arange(order.shape[0], device=order.device)
+        types, counts = torch.unique_consecutive(cell_type_idx[order], return_counts=True)
+        counts = counts.tolist()
+
+        # one dense matrix per cell type present in the batch: A + ΔA(c), zero off the prior edges
+        deltas = self.delta_edges()
+        W = []
+        for c in types.tolist():
+            W_c = self.weights.index_put((self.edge_target, self.edge_source),
+                                         deltas[c], accumulate=True)
+            W.append(W_c)
+
+        X_bias_sorted = X_bias[:, order]
+        X_new = torch.zeros_like(X_bias_sorted)  # h_0 = 0, as upstream
+        for t in range(self.bionet_params['max_steps']):
+            X_old = X_new.detach()
+            blocks = torch.split(X_new, counts, dim=1)
+            X_input = torch.cat([torch.mm(W_c, h_c) for W_c, h_c in zip(W, blocks)], dim=1)
+            X_new = self.activation(X_input + X_bias_sorted, self.bionet_params['leak'])
+            if (t % 10 == 0) and (t > 20):
+                diff = torch.max(torch.abs(X_new - X_old))
+                if diff.lt(self.bionet_params['tolerance']):
+                    break
+        return X_new[:, inverse], t
 
     # ------------------------------------------------------------------------------------
     # Forward passes (same signatures and return values as upstream BioNetSC)

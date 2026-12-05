@@ -1,0 +1,11 @@
+dataset: McCauley_m5
+sclembas_path: ~/sclembas_rep/scLEMBAS
+notebook_dir: ~/sclembas_rep/mccauley_runs/m5/nb/McCauley_2024
+out_dir: ~/sclembas_rep/edge_results
+variant: edge_only
+fold: 0
+delta_A_penalty: specific
+seed: 888
+lambda_L1: 0.0001
+run_name: mccauley_m5_f0_edgeonly_spec_lam1e-4_s888
+steady_state_impl: dense_per_type

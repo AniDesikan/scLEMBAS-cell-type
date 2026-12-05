@@ -1,0 +1,11 @@
+dataset: Kang
+sclembas_path: ~/sclembas_rep/scLEMBAS
+kang_notebook_dir: ~/sclembas_rep/kang_runs/nb/Kang_2017
+out_dir: ~/sclembas_rep/edge_results
+notes: 'All other hyperparameters: Kang_utils.initialize_mod_and_trainer at scLEMBAS
+  32d362b'
+variant: delta_A
+fold: 0
+seed: 888
+lambda_L1: 0.1
+run_name: kang_f0_deltaA_lam1e-1_s888

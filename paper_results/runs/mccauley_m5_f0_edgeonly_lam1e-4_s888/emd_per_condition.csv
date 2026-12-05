@@ -1,0 +1,11 @@
+run_name,fold,variant,lambda_L1,seed,mode,condition,emd
+mccauley_m5_f0_edgeonly_lam1e-4_s888,0,edge_only,0.0001,888,full,Basal^IL13,62.74294662475586
+mccauley_m5_f0_edgeonly_lam1e-4_s888,0,edge_only,0.0001,888,full,Club^TGFB1,56.63153076171875
+mccauley_m5_f0_edgeonly_lam1e-4_s888,0,edge_only,0.0001,888,full,Multiciliated^BMP4,60.50822830200195
+mccauley_m5_f0_edgeonly_lam1e-4_s888,0,edge_only,0.0001,888,full,Multiciliated^IL13,64.19522094726562
+mccauley_m5_f0_edgeonly_lam1e-4_s888,0,edge_only,0.0001,888,full,Mean EMD Loss,61.01948165893555
+mccauley_m5_f0_edgeonly_lam1e-4_s888,0,edge_only,0.0001,888,context_off,Basal^IL13,82.65766906738281
+mccauley_m5_f0_edgeonly_lam1e-4_s888,0,edge_only,0.0001,888,context_off,Club^TGFB1,73.35040283203125
+mccauley_m5_f0_edgeonly_lam1e-4_s888,0,edge_only,0.0001,888,context_off,Multiciliated^BMP4,82.45176696777344
+mccauley_m5_f0_edgeonly_lam1e-4_s888,0,edge_only,0.0001,888,context_off,Multiciliated^IL13,93.70802307128906
+mccauley_m5_f0_edgeonly_lam1e-4_s888,0,edge_only,0.0001,888,context_off,Mean EMD Loss,83.04196166992188

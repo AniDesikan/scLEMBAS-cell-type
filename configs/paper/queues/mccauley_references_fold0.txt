@@ -1,0 +1,2 @@
+configs/paper/mccauley/mccauley_m5_f0_nocontext_s888.yaml
+configs/paper/mccauley/mccauley_m5_f0_scLEMBAS_s777.yaml

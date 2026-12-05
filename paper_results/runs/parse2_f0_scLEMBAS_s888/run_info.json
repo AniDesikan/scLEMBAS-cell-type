@@ -1,0 +1,25 @@
+{
+  "run_name": "parse2_f0_scLEMBAS_s888",
+  "config": {
+    "dataset": "Parse",
+    "sclembas_path": "~/sclembas_rep/scLEMBAS",
+    "notebook_dir": "~/sclembas_rep/parse2_runs/nb/Parse_2025",
+    "out_dir": "~/sclembas_rep/edge_results",
+    "variant": "scLEMBAS",
+    "fold": 0,
+    "seed": 888,
+    "lambda_L1": 0.0,
+    "run_name": "parse2_f0_scLEMBAS_s888",
+    "steady_state_impl": "dense_per_type"
+  },
+  "train_seconds": 53990.49745965004,
+  "total_seconds": 54029.83039355278,
+  "sclembas_commit": "32d362bdba28d2ca68f4d88571e00a09e585cde4",
+  "repo_commit": "unknown",
+  "mean_test_emd": {
+    "full": 61.25165112813314
+  },
+  "epochs_override": null,
+  "device": "cuda",
+  "torch": "2.14.1+cu130"
+}

@@ -1,0 +1,2 @@
+configs/paper/parse/parse_f0_scLEMBAS_s888.yaml
+configs/paper/parse/parse_f0_edgeonly_lam1e-1_s888.yaml

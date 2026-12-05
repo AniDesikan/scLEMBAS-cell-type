@@ -2,3 +2,8 @@ results/
 __pycache__/
 *.pyc
 train.log
+*.egg-info/
+.pytest_cache/
+edge_results/
+paper_results/figures/
+ifnb_tf_edge_explorer.html

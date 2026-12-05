@@ -1,0 +1,27 @@
+{
+  "run_name": "kang_f0_deltaA_lam1e+00_s888",
+  "config": {
+    "dataset": "Kang",
+    "sclembas_path": "~/sclembas_rep/scLEMBAS",
+    "kang_notebook_dir": "~/sclembas_rep/kang_runs/nb/Kang_2017",
+    "out_dir": "~/sclembas_rep/edge_results",
+    "notes": "All other hyperparameters: Kang_utils.initialize_mod_and_trainer at scLEMBAS 32d362b",
+    "variant": "delta_A",
+    "fold": 0,
+    "seed": 888,
+    "lambda_L1": 1.0,
+    "run_name": "kang_f0_deltaA_lam1e+00_s888",
+    "priority": 2
+  },
+  "train_seconds": 74952.633705616,
+  "total_seconds": 74985.13982582092,
+  "sclembas_commit": "32d362bdba28d2ca68f4d88571e00a09e585cde4",
+  "repo_commit": "unknown",
+  "mean_test_emd": {
+    "full": 63.59579658508301,
+    "context_off": 63.596123695373535
+  },
+  "epochs_override": null,
+  "device": "cuda",
+  "torch": "2.14.1+cu130"
+}

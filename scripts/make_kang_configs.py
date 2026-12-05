@@ -30,8 +30,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--lambdas', type=float, nargs='+', required=True)
     ap.add_argument('--main_lambda', type=float, required=True)
-    ap.add_argument('--node_gain_lambda', type=float, default=None,
-                    help='λ for node gain (default: --main_lambda)')
+    ap.add_argument('--node_gain_lambda', type=float, default=None)
     ap.add_argument('--existing_trainer_pattern',
                     default='~/sclembas_rep/data/processed/Kang_fold{fold}trainer_actual.pickle')
     ap.add_argument('--outdir', default='configs/kang')

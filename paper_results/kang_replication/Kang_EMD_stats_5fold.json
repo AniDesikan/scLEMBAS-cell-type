@@ -1,0 +1,14 @@
+[
+ {
+  "space": "Full Feature Space",
+  "cohens_d_paired": -19.666222446911366,
+  "wilcoxon_p_less": 0.03125,
+  "n_folds": 5
+ },
+ {
+  "space": "PCA Space",
+  "cohens_d_paired": -13.76238669991893,
+  "wilcoxon_p_less": 0.03125,
+  "n_folds": 5
+ }
+]
