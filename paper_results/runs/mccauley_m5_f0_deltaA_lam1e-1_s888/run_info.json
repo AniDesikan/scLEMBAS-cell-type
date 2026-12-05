@@ -1,0 +1,26 @@
+{
+  "run_name": "mccauley_m5_f0_deltaA_lam1e-1_s888",
+  "config": {
+    "dataset": "McCauley_m5",
+    "sclembas_path": "~/sclembas_rep/scLEMBAS",
+    "notebook_dir": "~/sclembas_rep/mccauley_runs/m5/nb/McCauley_2024",
+    "out_dir": "~/sclembas_rep/edge_results",
+    "variant": "delta_A",
+    "fold": 0,
+    "seed": 888,
+    "lambda_L1": 0.1,
+    "run_name": "mccauley_m5_f0_deltaA_lam1e-1_s888",
+    "steady_state_impl": "dense_per_type"
+  },
+  "train_seconds": 19618.42678141594,
+  "total_seconds": 19629.387399435043,
+  "sclembas_commit": "32d362bdba28d2ca68f4d88571e00a09e585cde4",
+  "repo_commit": "unknown",
+  "mean_test_emd": {
+    "full": 63.52809715270996,
+    "context_off": 63.55067729949951
+  },
+  "epochs_override": null,
+  "device": "cuda",
+  "torch": "2.5.1+cu121"
+}

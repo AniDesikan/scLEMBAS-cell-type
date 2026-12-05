@@ -1,0 +1,27 @@
+{
+  "run_name": "kang_f4_scLEMBAS_s888_existing",
+  "config": {
+    "dataset": "Kang",
+    "sclembas_path": "~/sclembas_rep/scLEMBAS",
+    "kang_notebook_dir": "~/sclembas_rep/kang_runs/nb/Kang_2017",
+    "out_dir": "~/sclembas_rep/edge_results",
+    "notes": "All other hyperparameters: Kang_utils.initialize_mod_and_trainer at scLEMBAS 32d362b",
+    "variant": "eval_existing",
+    "fold": 4,
+    "seed": 888,
+    "lambda_L1": 0.0,
+    "existing_trainer": "~/sclembas_rep/kang_runs/data/processed/Kang_fold4trainer_actual.pickle",
+    "run_name": "kang_f4_scLEMBAS_s888_existing",
+    "priority": 0
+  },
+  "train_seconds": null,
+  "total_seconds": 12.868340492248535,
+  "sclembas_commit": "32d362bdba28d2ca68f4d88571e00a09e585cde4",
+  "repo_commit": "unknown",
+  "mean_test_emd": {
+    "full": 71.56647396087646
+  },
+  "epochs_override": null,
+  "device": "cuda",
+  "torch": "2.14.1+cu130"
+}

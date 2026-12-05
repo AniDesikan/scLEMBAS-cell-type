@@ -1,0 +1,10 @@
+dataset: Parse
+sclembas_path: ~/sclembas_rep/scLEMBAS
+notebook_dir: ~/sclembas_rep/parse2_runs/nb/Parse_2025
+out_dir: ~/sclembas_rep/edge_results
+variant: scLEMBAS
+fold: 0
+seed: 888
+lambda_L1: 0.0
+run_name: parse2_f0_scLEMBAS_s888
+steady_state_impl: dense_per_type

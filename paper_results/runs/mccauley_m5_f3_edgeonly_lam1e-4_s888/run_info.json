@@ -1,0 +1,26 @@
+{
+  "run_name": "mccauley_m5_f3_edgeonly_lam1e-4_s888",
+  "config": {
+    "dataset": "McCauley_m5",
+    "sclembas_path": "~/sclembas_rep/scLEMBAS",
+    "notebook_dir": "~/sclembas_rep/mccauley_runs/m5/nb/McCauley_2024",
+    "out_dir": "~/sclembas_rep/edge_results",
+    "variant": "edge_only",
+    "fold": 3,
+    "seed": 888,
+    "lambda_L1": 0.0001,
+    "run_name": "mccauley_m5_f3_edgeonly_lam1e-4_s888",
+    "steady_state_impl": "dense_per_type"
+  },
+  "train_seconds": 19515.59188580513,
+  "total_seconds": 19533.829963207245,
+  "sclembas_commit": "32d362bdba28d2ca68f4d88571e00a09e585cde4",
+  "repo_commit": "unknown",
+  "mean_test_emd": {
+    "full": 63.625998179117836,
+    "context_off": 71.57642618815105
+  },
+  "epochs_override": null,
+  "device": "cuda",
+  "torch": "2.14.1+cu130"
+}

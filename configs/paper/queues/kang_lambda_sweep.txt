@@ -1,0 +1,5 @@
+configs/paper/kang/kang_f0_edgeonly_lam1e+0_s888.yaml
+configs/paper/kang/kang_f0_edgeonly_lam1e-1_s888.yaml
+configs/paper/kang/kang_f0_edgeonly_lam1e-2_s888.yaml
+configs/paper/kang/kang_f0_edgeonly_lam1e-3_s888.yaml
+configs/paper/kang/kang_f0_edgeonly_lam1e-4_s888.yaml

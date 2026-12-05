@@ -1,0 +1,5 @@
+configs/paper/mccauley/mccauley_m5_f0_scLEMBAS_s888.yaml
+configs/paper/mccauley/mccauley_m5_f1_scLEMBAS_s888.yaml
+configs/paper/mccauley/mccauley_m5_f2_scLEMBAS_s888.yaml
+configs/paper/mccauley/mccauley_m5_f3_scLEMBAS_s888.yaml
+configs/paper/mccauley/mccauley_m5_f4_scLEMBAS_s888.yaml

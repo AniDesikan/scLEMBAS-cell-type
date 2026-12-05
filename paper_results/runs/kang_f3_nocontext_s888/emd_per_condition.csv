@@ -1,0 +1,6 @@
+run_name,fold,variant,lambda_L1,seed,mode,condition,emd
+kang_f3_nocontext_s888,3,no_context,0.0,888,full,CD14 Mono^CTRL,59.663612365722656
+kang_f3_nocontext_s888,3,no_context,0.0,888,full,CD8 T^STIM,78.28714752197266
+kang_f3_nocontext_s888,3,no_context,0.0,888,full,DC^CTRL,59.69406509399414
+kang_f3_nocontext_s888,3,no_context,0.0,888,full,T activated^CTRL,84.4648208618164
+kang_f3_nocontext_s888,3,no_context,0.0,888,full,Mean EMD Loss,70.52741241455078

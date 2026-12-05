@@ -1,0 +1,11 @@
+configs/paper/mccauley/mccauley_m5_f0_edgeonly_lam1e-1_s888.yaml
+configs/paper/mccauley/mccauley_m5_f0_edgeonly_lam3e-2_s888.yaml
+configs/paper/mccauley/mccauley_m5_f0_edgeonly_lam1e-2_s888.yaml
+configs/paper/mccauley/mccauley_m5_f0_edgeonly_lam1e-3_s888.yaml
+configs/paper/mccauley/mccauley_m5_f0_edgeonly_lam1e-4_s888.yaml
+configs/paper/mccauley/mccauley_m5_f0_edgeonly_lam1e-5_s888.yaml
+configs/paper/mccauley/mccauley_m5_f0_edgeonly_lam1e-6_s888.yaml
+configs/paper/mccauley/mccauley_m5_f0_edgeonly_lam1e-1_s777.yaml
+configs/paper/mccauley/mccauley_m5_f0_edgeonly_lam1e-2_s777.yaml
+configs/paper/mccauley/mccauley_m5_f0_edgeonly_lam1e-3_s777.yaml
+configs/paper/mccauley/mccauley_m5_f0_edgeonly_lam1e-4_s777.yaml

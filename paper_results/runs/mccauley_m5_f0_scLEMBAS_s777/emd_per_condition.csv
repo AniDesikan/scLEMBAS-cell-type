@@ -1,0 +1,6 @@
+run_name,fold,variant,lambda_L1,seed,mode,condition,emd
+mccauley_m5_f0_scLEMBAS_s777,0,scLEMBAS,0.0,777,full,Basal^IL13,62.3016471862793
+mccauley_m5_f0_scLEMBAS_s777,0,scLEMBAS,0.0,777,full,Club^TGFB1,62.24700927734375
+mccauley_m5_f0_scLEMBAS_s777,0,scLEMBAS,0.0,777,full,Multiciliated^BMP4,60.95892333984375
+mccauley_m5_f0_scLEMBAS_s777,0,scLEMBAS,0.0,777,full,Multiciliated^IL13,65.93270874023438
+mccauley_m5_f0_scLEMBAS_s777,0,scLEMBAS,0.0,777,full,Mean EMD Loss,62.86007308959961

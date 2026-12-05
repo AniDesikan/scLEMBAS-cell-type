@@ -1,0 +1,26 @@
+{
+  "run_name": "kang_f2_edgeonly_lam1e-1_s888",
+  "config": {
+    "dataset": "Kang",
+    "sclembas_path": "~/sclembas_rep/scLEMBAS",
+    "kang_notebook_dir": "~/sclembas_rep/kang_runs/nb/Kang_2017",
+    "out_dir": "~/sclembas_rep/edge_results",
+    "variant": "edge_only",
+    "fold": 2,
+    "seed": 888,
+    "lambda_L1": 0.1,
+    "run_name": "kang_f2_edgeonly_lam1e-1_s888",
+    "steady_state_impl": "dense_per_type"
+  },
+  "train_seconds": 17200.801070213318,
+  "total_seconds": 17206.347631931305,
+  "sclembas_commit": "32d362bdba28d2ca68f4d88571e00a09e585cde4",
+  "repo_commit": "unknown",
+  "mean_test_emd": {
+    "full": 77.36783599853516,
+    "context_off": 77.6573486328125
+  },
+  "epochs_override": null,
+  "device": "cuda",
+  "torch": "2.5.1+cu121"
+}

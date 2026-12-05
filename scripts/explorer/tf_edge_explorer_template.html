@@ -1,0 +1,391 @@
+<meta charset="utf-8">
+<title>IFN-β Edge Explorer</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@500;600&display=swap">
+<style>
+/* Layout: control bar, then a layered network (upstream proteins on top, chosen TF at the bottom), then an edge table. */
+:root{
+  --bg:#f6f7f9; --panel:#ffffff; --fg:#1b1f27; --fg2:#525a69; --fg3:#8a92a1; --line:#dfe3ea;
+  --up:#c8432f; --down:#2f6db5; --flat:#b4bac5; --tf:#1b1f27; --tfText:#ffffff; --node:#ffffff; --hl:#f2c94c; --warn:#b4235a; --warn:#b4235a;
+  --font-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-cond:"IBM Plex Sans Condensed","IBM Plex Sans",system-ui,sans-serif;
+  --font-mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#12151b; --panel:#1a1e26; --fg:#e8ebf0; --fg2:#a9b0bd; --fg3:#6f7787; --line:#2c323d;
+  --up:#ff7a5f; --down:#6aa6f0; --flat:#4a515e; --tf:#e8ebf0; --tfText:#12151b; --node:#1a1e26; --hl:#f2c94c; --warn:#e0457f; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#12151b; --panel:#1a1e26; --fg:#e8ebf0; --fg2:#a9b0bd; --fg3:#6f7787; --line:#2c323d;
+  --up:#ff7a5f; --down:#6aa6f0; --flat:#4a515e; --tf:#e8ebf0; --tfText:#12151b; --node:#1a1e26; --hl:#f2c94c; --warn:#e0457f; color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--fg);font:15px/1.5 var(--font-body)}
+.wrap{max-width:1180px;margin:0 auto;padding-block:24px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:18px}
+h1{font:600 24px/1.2 var(--font-cond);margin:0;letter-spacing:-.005em;text-wrap:balance}
+.sub{color:var(--fg2);font-size:14px;max-width:72ch;margin:4px 0 0}
+.bar{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:end;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.field{display:grid;gap:4px;min-width:0}
+.field label,.lbl{font:500 11px/1 var(--font-body);text-transform:uppercase;letter-spacing:.07em;color:var(--fg3)}
+select{font:500 15px var(--font-body);color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:7px 10px;min-width:170px;max-width:100%}
+select:focus-visible,input:focus-visible{outline:2px solid var(--down);outline-offset:2px}
+.check{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--fg2);padding-bottom:7px}
+.legend{display:flex;flex-wrap:wrap;gap:14px;align-items:center;font-size:13px;color:var(--fg2);margin-left:auto;padding-bottom:7px}
+.sw{display:inline-block;width:22px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
+.stage{background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow-x:auto;position:relative}
+.stage svg{display:block;margin:0 auto}
+.summary{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:13.5px;color:var(--fg2)}
+.summary b{color:var(--fg);font-family:var(--font-mono);font-weight:500}
+#tip{position:fixed;z-index:20;pointer-events:none;background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:9px 11px;font-size:12.5px;box-shadow:0 6px 24px rgba(0,0,0,.18);max-width:360px}
+#tip .t{font:600 13px var(--font-cond);margin-bottom:4px}
+#tip table{border-collapse:collapse}
+#tip td{padding:1px 0}
+#tip td+td{white-space:nowrap;padding-left:12px;text-align:right;font-family:var(--font-mono);font-variant-numeric:tabular-nums}
+#tip .big{font:500 15px var(--font-mono)}
+.edge{fill:none;cursor:pointer}
+.edge:hover,.edge.hov{stroke-opacity:1!important}
+.hit{fill:none;stroke:transparent;stroke-width:12;cursor:pointer}
+.nlabel{font-family:var(--font-cond);font-weight:500;pointer-events:none}
+.layerlbl{font:500 11px var(--font-body);letter-spacing:.07em;text-transform:uppercase;fill:var(--fg3)}
+.tablewrap{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:10px}
+table.edges{border-collapse:collapse;width:100%;font-size:13px;min-width:640px}
+table.edges th,table.edges td{padding:6px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+table.edges th{font:500 11px var(--font-body);text-transform:uppercase;letter-spacing:.06em;color:var(--fg3)}
+table.edges td.n{text-align:right;font-family:var(--font-mono);font-variant-numeric:tabular-nums}
+.pill{display:inline-block;font:500 11px var(--font-body);padding:1px 8px;border-radius:999px;border:1px solid currentColor}
+.note{font-size:13px;color:var(--fg2);max-width:80ch}
+.dapanel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:grid;gap:10px}
+.dapanel h2{font:600 16px/1.2 var(--font-cond);margin:0}
+.dapanel .sub2{font-size:13px;color:var(--fg2);margin:0;max-width:85ch}
+table.da{border-collapse:collapse;width:100%;font-size:13px;min-width:680px}
+table.da th,table.da td{padding:6px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+table.da th{font:500 11px var(--font-body);text-transform:uppercase;letter-spacing:.06em;color:var(--fg3)}
+table.da td.n{text-align:right;font-family:var(--font-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+table.da tr.floor td{color:var(--fg3)}
+.go{font:500 13px var(--font-body);color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:4px 10px;cursor:pointer}
+.go:hover{border-color:var(--fg3)}
+.go:focus-visible{outline:2px solid var(--down);outline-offset:2px}
+table.da select{font-size:13px;padding:4px 8px;min-width:0}
+.tfchip{font-family:var(--font-mono);font-size:12px;white-space:nowrap}
+.empty{padding:40px 16px;text-align:center;color:var(--fg2)}
+@media (prefers-reduced-motion: no-preference){.edge{transition:stroke-opacity .12s}}
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>How IFN-β changes signaling into each TF</h1>
+    <p class="sub">Kang PBMC, edge-only scLEMBAS (fold 0, λ = 0.1). Every training cell is run twice through the trained model, once with no ligand input and once with IFN-β. Edge change = (edge weight A + ΔA for this cell type) × (change in the source protein's activity). <span style="color:var(--up)">Red</span> = signal along the edge goes up with IFN-β, <span style="color:var(--down)">blue</span> = goes down. The default view shows every protein on a path from IFN-β through its receptors to the chosen TF.</p>
+  </header>
+
+  <div class="bar">
+    <div class="field"><label for="ct">Cell type</label><select id="ct"></select></div>
+    <div class="field"><label for="tf">Transcription factor</label><select id="tf"></select></div>
+    <div class="field"><label for="mode">Show</label><select id="mode">
+      <option value="paths">All paths from IFN-β to the TF</option>
+      <option value="direct">Direct inputs only</option>
+      <option value="da">All ΔA edges in this cell type</option></select></div>
+    <div class="field"><label for="colorby">Color edges by</label><select id="colorby">
+      <option value="signal">IFN-β change in signal</option>
+      <option value="dA">ΔA for this cell type</option></select></div>
+    <div class="field"><label for="minact">Min source activity (ΔA views)</label><select id="minact">
+      <option value="0">0 (no filter)</option><option value="0.05">0.05</option><option value="0.1" selected>0.1</option><option value="0.3">0.3</option><option value="0.5">0.5</option><option value="0.9">0.9</option></select></div>
+    <div class="field" id="tauf"><label for="tau">Keep edges with |change| ≥</label><select id="tau">
+      <option value="0.01" selected>0.01 (main route)</option><option value="0.003">0.003</option><option value="0.001">0.001 (fuller)</option><option value="0.0003">0.0003 (very busy)</option></select></div>
+    <label class="check" id="l2f"><input type="checkbox" id="l2"> Add second layer (top 12 by change)</label>
+    <div class="legend">
+      <span><span class="sw" style="background:var(--up)"></span><span id="lgUp">up</span></span>
+      <span><span class="sw" style="background:var(--down)"></span><span id="lgDn">down</span></span>
+      <span><span class="sw" style="background:var(--flat)"></span><span id="lgFlat">|change| &lt; 0.001</span></span>
+      <span><svg width="22" height="6" aria-hidden="true"><line x1="0" y1="3" x2="22" y2="3" stroke="var(--fg3)" stroke-width="2" stroke-dasharray="4 3"/></svg> edge back up a layer</span>
+      <span><svg width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="var(--hl)" stroke-width="3"/></svg> transcription factor (hover for inferred activity)</span>
+      <span><svg width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="var(--warn)" stroke-width="3" stroke-dasharray="4 3"/></svg> TF where the model's predicted activity and decoupleR disagree on direction</span>
+      <span>Circle fill = protein activity change</span>
+    </div>
+  </div>
+
+  <section class="dapanel" aria-labelledby="dah">
+    <h2 id="dah">Largest ΔA edges in <span id="dact"></span></h2>
+    <p class="sub2" id="dahide" style="color:var(--warn)"></p>
+    <p class="sub2">The 12 edges with the largest cell-type adjustment, plus any others with |ΔA| ≥ 0.02. "Downstream TFs" are the TFs the edge's target protein reaches along network edges: the target itself if it is a TF, then 1, 2 and (when the list stays under 100) 3 steps downstream. The network is so connected that a hub target such as EP300 or CSNK2A1 reaches most TFs within 3 steps, so the list stops at 2 for those. "TFs this ΔA moves most" comes from setting that one ΔA to 0 and rerunning the model on up to 400 of this cell type's training cells (with and without IFN-β). Each number is the TF's predicted activity with the ΔA minus without it, so +0.44 means the ΔA raises that TF by 0.44 and removing it would lower it by that much. TFs moving at least 0.01 are listed. Pick a TF to open it in the graph below for this cell type, colored by ΔA. Grey rows are below 0.02 and effectively zero.</p>
+    <div class="tablewrap" style="border:0"><table class="da" id="datab"></table></div>
+  </section>
+  <div class="summary" id="summary"></div>
+  <div class="stage" id="stage"></div>
+
+  <div class="tablewrap"><table class="edges" id="etab"></table></div>
+  <p class="note">Edges are from the OmniPath prior network; arrows run from the upstream protein into its target. <b>All paths</b>: the network is densely connected (about 2,330 of 2,478 proteins have some path from IFN-β to almost any TF), so this view keeps only edges whose signal changes by at least the chosen amount, then shows every protein that lies on a path of such edges from IFN-β to the TF. Layers are the shortest number of steps from IFN-β; the TF is always at the bottom. Edge weights do not depend on the ligand (ΔA is per cell type), so an edge's change comes entirely from how much its source protein moves with IFN-β. Activities are averages over all fold-0 training cells of each cell type (control and stimulated cells, each run both ways), so CD16 Mono and CD4 Naive T, whose control cells are held out in fold 0, are included. Yellow rings mark transcription factors; their tooltip adds the inferred TF activity (decoupleR + CollecTRI on all Kang cells of that cell type, control vs IFN-β), which is estimated from the cells' target-gene expression rather than from the model. The model's predicted TF activity is its output layer applied to the TF node: readout weight × node activity + bias, learned per TF to match decoupleR. Some readout weights are negative (22 of 336 TFs), so a node can rise while its predicted TF activity falls. A red dashed ring with ≠ marks a TF whose predicted activity moves one way while its inferred (decoupleR) activity moves the other, each by at least 0.05; smaller changes are not called. <b>Color edges by ΔA</b> shows this cell type's own edge adjustment instead of the IFN-β change: red = edge stronger in this cell type than the shared network, blue = weaker; values below 0.02 are shown grey. 0.02 is a display cutoff I chose: training with an L1 penalty and the Adam optimizer shrinks unneeded ΔA values toward zero but leaves them at roughly 0.015 to 0.018 rather than exactly zero (in the ΔA + bias model, 9 of 10 cell types top out at about 0.015), so 0.02 sits just above that residual level. In the TF view, coloring by ΔA also adds every edge with |ΔA| ≥ 0.02 in that cell type that leads to the TF within 5 steps, joined to the TF by its shortest route through the network, and lays proteins out by steps above the TF. <b>Min source activity</b>: an edge's ΔA changes the signal by ΔA × (source protein's activity, the larger of its no-ligand and IFN-β values), so a silent source means no effect. ΔA edges from sources below this activity are hidden in the ΔA views, and grey when coloring by ΔA. <b>Show: All ΔA edges in this cell type</b> drops the TF and ligand and draws every edge with |ΔA| ≥ 0.02 in the chosen cell type, i.e. how that cell type's wiring departs from the shared network. Hidden-node activities are model quantities, not measurements, and many weight settings fit the data equally well, so read single edges as hypotheses. IFNB1→STAT1 is a real OmniPath edge (text-mined, ProtMapper), a shortcut for the receptor route.</p>
+</div>
+<div id="tip" hidden></div>
+
+<script>
+const D = __DATA__;
+const $ = id => document.getElementById(id);
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const nodes = D.nodes, E = D.edges, nE = E.src.length;
+const inc = Array.from({length: nodes.length}, () => []), outg = Array.from({length: nodes.length}, () => []);
+for (let i = 0; i < nE; i++) if (E.src[i] !== E.tgt[i]) { inc[E.tgt[i]].push(i); outg[E.src[i]].push(i); }
+const LIG = nodes.indexOf(D.ligand);
+const tfPos = new Map(D.tfs.map((n, i) => [n, i]));
+const edgeIdx = new Map(); for (let i = 0; i < nE; i++) edgeIdx.set(nodes[E.src[i]] + '>' + nodes[E.tgt[i]], i);
+function measured(ct, s) { const m = D.meas[ct], i = tfPos.get(s); if (!m || i == null || m.ctrl[i] == null) return null; return {c: m.ctrl[i], s: m.stim[i], d: m.stim[i] - m.ctrl[i], n0: m.n_ctrl, n1: m.n_stim}; }
+// Model's predicted TF activity = readout weight × node activity + readout bias (scLEMBAS output layer); same scale as decoupleR.
+function predicted(ct, s) { const i = tfPos.get(s); if (i == null || D.tf_w[i] == null) return null; const w = D.tf_w[i], b = D.tf_b[i];
+  return {w, b, c: w * D.h_ctrl[ct][s] + b, s: w * D.h_stim[ct][s] + b, d: w * (D.h_stim[ct][s] - D.h_ctrl[ct][s])}; }
+function mismatch(ct, s) { const m = measured(ct, s), p = predicted(ct, s); if (!m || !p) return null;
+  if (Math.abs(p.d) < 0.05 || Math.abs(m.d) < 0.05) return false; return Math.sign(p.d) !== Math.sign(m.d); }
+function predRows(ct, s) { const p = predicted(ct, s); if (!p) return ''; const dir = Math.abs(p.d) < 0.05 ? ['flat', 'about the same'] : (p.d > 0 ? ['up', 'went up'] : ['down', 'went down']);
+  return `<tr><td colspan="2" style="padding-top:6px;color:var(--fg3);font-size:11px;text-transform:uppercase;letter-spacing:.06em">Model predicted TF activity</td></tr><tr><td>No ligand</td><td>${p.c.toFixed(3)}</td></tr><tr><td>+ IFN-β</td><td>${p.s.toFixed(3)}</td></tr><tr><td>Change</td><td style="color:var(--${dir[0] === 'flat' ? 'fg2' : dir[0]})">${fmt(p.d, 3)} · ${dir[1]}</td></tr><tr><td>Readout = w × node + b</td><td>w ${fmtU(p.w, 2)}, b ${fmtU(p.b, 2)}</td></tr>`; }
+function measRows(ct, s) { const m = measured(ct, s); if (!m) return ''; const dir = Math.abs(m.d) < 0.05 ? ['flat', 'about the same'] : (m.d > 0 ? ['up', 'went up'] : ['down', 'went down']);
+  return `<tr><td colspan="2" style="padding-top:6px;color:var(--fg3);font-size:11px;text-transform:uppercase;letter-spacing:.06em">Inferred TF activity (decoupleR)</td></tr><tr><td>Control cells (${m.n0})</td><td>${m.c.toFixed(3)}</td></tr><tr><td>IFN-β cells (${m.n1})</td><td>${m.s.toFixed(3)}</td></tr><tr><td>Change</td><td style="color:var(--${dir[0] === 'flat' ? 'fg2' : dir[0]})">${fmt(m.d, 3)} · ${dir[1]}</td></tr>`; }
+const tfIdx = D.tfs.filter(t => inc[t].length > 0).sort((a, b) => nodes[a].localeCompare(nodes[b]));
+const tiny = (v, d) => Math.abs(v) < 0.5 * Math.pow(10, -d);
+const fmt = (v, d = 4) => tiny(v, d) ? (0).toFixed(d) : (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(d);
+const fmtU = (v, d = 4) => tiny(v, d) ? (0).toFixed(d) : (v < 0 ? '−' : '') + Math.abs(v).toFixed(d);
+const FLAT = 1e-3;
+let SHOWN = [];
+
+D.cell_types.forEach(c => { const o = document.createElement('option'); o.value = c; o.textContent = `${c} (${D.n_cells[c]} cells)`; $('ct').appendChild(o); });
+tfIdx.forEach(t => { const o = document.createElement('option'); o.value = t; o.textContent = `${nodes[t]} (${inc[t].length} inputs)`; $('tf').appendChild(o); });
+function pick(sel, value) { if ([...sel.options].some(o => o.value === String(value))) sel.value = value; }
+pick($('ct'), 'CD14 Mono'); pick($('tf'), nodes.indexOf('STAT1'));
+try { const s = JSON.parse(localStorage.getItem('tfedge2') || '{}'); ['ct', 'tf', 'mode', 'tau', 'colorby', 'minact'].forEach(k => s[k] != null && pick($(k), s[k])); if (s.l2) $('l2').checked = true; } catch (e) {}
+
+function edgeInfo(e, ct) {
+  const w = E.A[e] + E.dA[ct][e], s = E.src[e];
+  const h0 = D.h_ctrl[ct][s], h1 = D.h_stim[ct][s];
+  return {e, s, t: E.tgt[e], A: E.A[e], dA: E.dA[ct][e], w, h0, h1, f0: w * h0, f1: w * h1, d: w * (h1 - h0)};
+}
+const DA_FLAT = 0.02;  // display cutoff just above the ~0.015 residual ΔA that L1 + Adam leaves on unneeded edges
+let CB = 'signal', MINACT = 0.1;
+const srcAct = (ct, s) => Math.max(Math.abs(D.h_ctrl[ct][s]), Math.abs(D.h_stim[ct][s]));
+const daOK = (ct, e) => Math.abs(E.dA[ct][e]) >= DA_FLAT && srcAct(ct, E.src[e]) >= MINACT;
+const MEDA = (() => { const v = E.A.map(Math.abs).sort((a, b) => a - b); return v[Math.floor(v.length / 2)]; })();
+const val = x => CB === 'dA' ? (Math.max(Math.abs(x.h0), Math.abs(x.h1)) >= MINACT ? x.dA : 0) : x.d;
+const flatT = () => CB === 'dA' ? DA_FLAT : FLAT;
+const colorOf = (v, th = FLAT) => Math.abs(v) < th ? css('--flat') : (v > 0 ? css('--up') : css('--down'));
+
+// Returns {layers: [[node...]...] top to bottom (TF last), edges: [edgeInfo], note}
+function buildDirect(ct, tf, l2) {
+  const L1 = inc[tf].map(e => edgeInfo(e, ct)).sort((a, b) => Math.abs(b.d) - Math.abs(a.d));
+  const l1set = new Set(L1.map(x => x.s)); let L2 = [];
+  if (l2) { const cand = []; L1.forEach(x => inc[x.s].forEach(e => { const i = edgeInfo(e, ct); if (i.s !== tf && !l1set.has(i.s)) cand.push(i); })); cand.sort((a, b) => Math.abs(b.d) - Math.abs(a.d)); L2 = cand.slice(0, 12); }
+  const layers = []; const l2n = [...new Set(L2.map(x => x.s))];
+  if (l2n.length) layers.push({label: 'Second layer · inputs to the proteins below', nodes: l2n});
+  layers.push({label: `Direct inputs to ${nodes[tf]} · ${L1.length}`, nodes: L1.map(x => x.s)});
+  layers.push({label: 'Transcription factor', nodes: [tf]});
+  return {layers, edges: [...L2, ...L1], direct: L1};
+}
+// ΔA view: add every edge with |ΔA| ≥ cutoff that can reach the TF, joined to the TF by its shortest route
+// (choosing, at each step, the edge with the largest IFN-β change). Layout by steps above the TF.
+function addDA(ct, tf, S, edges, info) {
+  const dTF = new Map([[tf, 0]]), q = [tf];
+  while (q.length) { const x = q.shift(); for (const e of inc[x]) { const s = E.src[e]; if (!dTF.has(s)) { dTF.set(s, dTF.get(x) + 1); q.push(s); } } }
+  const have = new Set(edges.map(x => x.e)), N = new Set(S); let added = 0, far = 0;
+  const addE = e => { if (!have.has(e)) { have.add(e); edges.push(info[e]); } N.add(E.src[e]); N.add(E.tgt[e]); };
+  for (let e = 0; e < nE; e++) {
+    if (E.src[e] === E.tgt[e] || !daOK(ct, e)) continue;
+    const tg = E.tgt[e]; if (!dTF.has(tg)) continue;
+    if (dTF.get(tg) > 5) { far++; continue; }
+    addE(e); added++;
+    let x = tg;
+    while (x !== tf) { let best = null; for (const e2 of outg[x]) if (dTF.get(E.tgt[e2]) === dTF.get(x) - 1 && (best == null || Math.abs(info[e2].d) > Math.abs(info[best].d))) best = e2; addE(best); x = E.tgt[best]; }
+  }
+  // also draw any network edge between proteins already on the page that carries real ΔA
+  for (let e = 0; e < nE; e++) if (E.src[e] !== E.tgt[e] && N.has(E.src[e]) && N.has(E.tgt[e]) && daOK(ct, e)) addE(e);
+  if (N.size <= 1) return {layers: [], edges: [], empty: true, daNone: true, daFar: far};
+  const maxK = Math.max(...[...N].map(n => dTF.get(n) ?? 0));
+  const byK = Array.from({length: maxK + 1}, () => []);
+  N.forEach(n => byK[dTF.get(n) ?? maxK].push(n));
+  const rank = new Map(), layers = [];
+  for (let k = maxK; k >= 0; k--) {
+    const ns = byK[k]; if (!ns.length) continue;
+    const score = n => { const ps = edges.filter(x => x.t === n && rank.has(x.s)).map(x => rank.get(x.s)); return ps.length ? ps.reduce((a, b) => a + b, 0) / ps.length : 1e9; };
+    ns.sort((a, b) => (b === LIG) - (a === LIG) || score(a) - score(b) || nodes[a].localeCompare(nodes[b]));
+    ns.forEach((n, i) => rank.set(n, i));
+    layers.push({label: k === 0 ? 'Transcription factor' : `${k} step${k > 1 ? 's' : ''} above ${nodes[tf]}`, nodes: ns});
+  }
+  return {layers, edges, direct: edges.filter(x => x.t === tf).sort((a, b) => Math.abs(b.d) - Math.abs(a.d)), daAdded: added, daFar: far};
+}
+function buildPaths(ct, tf, tau) {
+  const keep = new Array(nE), info = new Array(nE);
+  for (let e = 0; e < nE; e++) { if (E.src[e] === E.tgt[e]) continue; const i = edgeInfo(e, ct); info[e] = i; keep[e] = Math.abs(i.d) >= tau; }
+  // forward reach from the ligand, backward reach from the TF, over kept edges
+  const dist = new Map([[LIG, 0]]), q = [LIG];
+  while (q.length) { const x = q.shift(); for (const e of outg[x]) if (keep[e] && !dist.has(E.tgt[e])) { dist.set(E.tgt[e], dist.get(x) + 1); q.push(E.tgt[e]); } }
+  const anc = new Set([tf]), st = [tf];
+  while (st.length) { const x = st.pop(); for (const e of inc[x]) if (keep[e] && !anc.has(E.src[e])) { anc.add(E.src[e]); st.push(E.src[e]); } }
+  const S = new Set([...anc].filter(n => dist.has(n)));
+  if (!S.has(tf) || !S.has(LIG)) return CB === 'dA' ? addDA(ct, tf, new Set([tf]), [], info) : {layers: [], edges: [], empty: true};
+  const edges = []; for (let e = 0; e < nE; e++) if (keep[e] && S.has(E.src[e]) && S.has(E.tgt[e])) edges.push(info[e]);
+  if (CB === 'dA') return addDA(ct, tf, S, edges, info);
+  const maxD = Math.max(...[...S].filter(n => n !== tf).map(n => dist.get(n)));
+  const byL = Array.from({length: maxD + 1}, () => []);
+  S.forEach(n => { if (n !== tf) byL[dist.get(n)].push(n); });
+  // order within a layer by the mean x-rank of parents (one sweep) to cut crossings
+  const rank = new Map(); byL[0].forEach((n, i) => rank.set(n, i));
+  for (let l = 1; l < byL.length; l++) {
+    const score = n => { const ps = edges.filter(x => x.t === n && rank.has(x.s)).map(x => rank.get(x.s)); return ps.length ? ps.reduce((a, b) => a + b, 0) / ps.length : 1e9; };
+    byL[l].sort((a, b) => score(a) - score(b) || nodes[a].localeCompare(nodes[b]));
+    byL[l].forEach((n, i) => rank.set(n, i * (byL[l - 1].length / Math.max(1, byL[l].length))));
+  }
+  const layers = byL.map((ns, l) => ({label: l === 0 ? 'Ligand' : `${l} step${l > 1 ? 's' : ''} from IFN-β`, nodes: ns}));
+  layers.push({label: 'Transcription factor', nodes: [tf]});
+  return {layers, edges, direct: edges.filter(x => x.t === tf).sort((a, b) => Math.abs(b.d) - Math.abs(a.d))};
+}
+
+function buildDA(ct) {
+  const ed = []; for (let e = 0; e < nE; e++) if (E.src[e] !== E.tgt[e] && daOK(ct, e)) ed.push(edgeInfo(e, ct));
+  if (!ed.length) return {layers: [], edges: [], empty: true};
+  const S = new Set(ed.map(x => x.s)), T = new Set(ed.map(x => x.t));
+  const top = [...S].filter(n => !T.has(n)), mid = [...S].filter(n => T.has(n)), bot = [...T].filter(n => !S.has(n));
+  const byAbs = (arr, f) => arr.sort((a, b) => f(b) - f(a));
+  const sumOut = n => ed.filter(x => x.s === n).reduce((a, x) => a + Math.abs(x.dA), 0), sumIn = n => ed.filter(x => x.t === n).reduce((a, x) => a + Math.abs(x.dA), 0);
+  const layers = [{label: 'Upstream proteins', nodes: byAbs(top, sumOut)}];
+  if (mid.length) layers.push({label: 'Both upstream and downstream', nodes: byAbs(mid, sumIn)});
+  layers.push({label: 'Downstream proteins', nodes: byAbs(bot, sumIn)});
+  return {layers, edges: ed, direct: [], da: true};
+}
+function goTF(ct, tfName) {
+  const i = nodes.indexOf(tfName); if (i < 0 || !tfPos.has(i)) return;
+  $('ct').value = ct; $('tf').value = String(i); $('mode').value = 'paths'; $('colorby').value = 'dA';
+  render(); $('stage').scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start'});
+}
+function downstreamTFs(start, maxK) {
+  // TFs reachable from `start` along network edges, by fewest steps (0 = start itself)
+  const d = new Map([[start, 0]]); let f = [start];
+  for (let k = 1; k <= maxK; k++) { const nf = []; for (const x of f) for (const e of outg[x]) { const y = E.tgt[e]; if (!d.has(y)) { d.set(y, k); nf.push(y); } } f = nf; }
+  return [...d].filter(([n]) => tfPos.has(n));
+}
+function renderDA(ct) {
+  $('dact').textContent = ct;
+  const dAc = E.dA[ct], all = [...dAc.keys()].filter(e => E.src[e] !== E.tgt[e]).sort((a, b) => Math.abs(dAc[b]) - Math.abs(dAc[a]));
+  const hidden = all.filter(e => Math.abs(dAc[e]) >= DA_FLAT && srcAct(ct, E.src[e]) < MINACT).length;
+  const order = all.filter(e => srcAct(ct, E.src[e]) >= MINACT);
+  const pick = [...order.slice(0, 12), ...order.slice(12).filter(e => Math.abs(dAc[e]) >= DA_FLAT)];
+  $('dahide').textContent = hidden ? `${hidden} edge${hidden > 1 ? 's' : ''} with |ΔA| ≥ ${DA_FLAT} hidden because the source protein's activity is below ${MINACT}.` : '';
+  const ko = new Map(((D.ko || {})[ct] || {edges: []}).edges.map(r => [r.source + '>' + r.target, r]));
+  let h = `<tr><th>#</th><th>Edge</th><th class="n">ΔA</th><th class="n">Shared A</th><th class="n">Source activity</th><th class="n">ΔA × activity</th><th>Downstream TFs</th><th>Go to TF</th></tr>`;
+  pick.forEach((e, k) => {
+    const s = E.src[e], t = E.tgt[e], dv = dAc[e], floor = Math.abs(dv) < DA_FLAT;
+    let tfs = downstreamTFs(t, 2); let maxK = 2;
+    const t3 = downstreamTFs(t, 3); if (t3.length <= 100) { tfs = t3; maxK = 3; }
+    const kr = ko.get(nodes[s] + '>' + nodes[t]), impOf = new Map(kr ? kr.tfs.map(x => [x[0], Math.abs(x[1]) >= Math.abs(x[2]) ? x[1] : x[2]]) : []);
+    tfs.sort((a, b) => a[1] - b[1] || Math.abs(impOf.get(nodes[b[0]]) || 0) - Math.abs(impOf.get(nodes[a[0]]) || 0) || nodes[a[0]].localeCompare(nodes[b[0]]));
+    const byK = [0, 1, 2, 3].map(q => tfs.filter(x => x[1] === q).length);
+    const koT = kr ? kr.tfs.filter(x => tfPos.has(nodes.indexOf(x[0]))) : [];
+    const koTxt = koT.length ? `<div style="margin-top:3px;font-size:12px;color:var(--fg2)">TFs this ΔA moves most: ${koT.slice(0, 3).map(x => { const v = Math.abs(x[1]) >= Math.abs(x[2]) ? x[1] : x[2]; return `<span class="tfchip" style="color:var(--${v > 0 ? 'up' : 'down'})">${x[0]} ${fmt(v, 2)}</span>`; }).join(' · ')}</div>` : '';
+    const summ = tfs.length ? `<span class="tfchip">${tfs.length} within ${maxK} steps</span>` + (byK[0] ? ` <span style="color:var(--fg3)">(target is a TF)</span>` : '') : '<span style="color:var(--fg3)">none within 3 steps</span>';
+    let go = '';
+    if (tfs.length === 1) go = `<button class="go" data-ct="${ct}" data-tf="${nodes[tfs[0][0]]}">${nodes[tfs[0][0]]} ▸</button>`;
+    else if (tfs.length > 1) {
+      const groups = [0, 1, 2, 3].filter(q => byK[q]).map(q => `<optgroup label="${q === 0 ? 'The target itself' : q + ' step' + (q > 1 ? 's' : '') + ' downstream'}">${tfs.filter(x => x[1] === q).map(x => { const v = impOf.get(nodes[x[0]]); return `<option value="${nodes[x[0]]}">${nodes[x[0]]}${v != null ? ` (ΔA effect ${fmt(v, 2)})` : ''}</option>`; }).join('')}</optgroup>`).join('');
+      const koGroup = koT.length ? `<optgroup label="Moved most by this ΔA (with ΔA minus without)">${koT.map(x => { const v = Math.abs(x[1]) >= Math.abs(x[2]) ? x[1] : x[2]; return `<option value="${x[0]}">${x[0]} (${fmt(v, 2)})</option>`; }).join('')}</optgroup>` : '';
+      go = `<select class="gosel" data-ct="${ct}" aria-label="Go to a TF downstream of ${nodes[s]} to ${nodes[t]}"><option value="">Choose a TF…</option>${koGroup}${groups}</select>`;
+    }
+    h += `<tr class="${floor ? 'floor' : ''}"><td class="n">${k + 1}</td><td>${nodes[s]} → ${nodes[t]}</td><td class="n" style="color:var(--${floor ? 'fg3' : (dv > 0 ? 'up' : 'down')})">${fmt(dv, 3)}</td><td class="n">${fmtU(E.A[e], 3)}</td><td class="n">${D.h_ctrl[ct][s].toFixed(2)} → ${D.h_stim[ct][s].toFixed(2)}</td><td class="n">${fmt(dv * D.h_stim[ct][s], 3)}</td><td>${summ}${koTxt}</td><td>${go}</td></tr>`;
+  });
+  $('datab').innerHTML = h;
+  $('datab').querySelectorAll('button.go').forEach(b => b.addEventListener('click', () => goTF(b.dataset.ct, b.dataset.tf)));
+  $('datab').querySelectorAll('select.gosel').forEach(sl => sl.addEventListener('change', () => { if (sl.value) goTF(sl.dataset.ct, sl.value); }));
+}
+function render() {
+  const ct = $('ct').value, tf = +$('tf').value, mode = $('mode').value, tau = +$('tau').value, l2 = $('l2').checked;
+  $('tauf').hidden = mode !== 'paths'; $('l2f').hidden = mode !== 'direct';
+  CB = $('colorby').value; MINACT = +$('minact').value; renderDA(ct);
+  $('lgUp').textContent = CB === 'dA' ? 'ΔA > 0 (stronger in this cell type)' : 'up';
+  $('lgDn').textContent = CB === 'dA' ? 'ΔA < 0 (weaker)' : 'down';
+  $('lgFlat').textContent = CB === 'dA' ? '|ΔA| < 0.02 (treated as ≈ 0)' : '|change| < 0.001';
+  try { localStorage.setItem('tfedge2', JSON.stringify({ct, tf, mode, tau: $('tau').value, l2, colorby: CB, minact: $('minact').value})); } catch (e) {}
+  if (mode === 'da') { CB = 'dA'; $('colorby').value = 'dA'; }
+  const G = mode === 'paths' ? buildPaths(ct, tf, tau) : mode === 'da' ? buildDA(ct) : buildDirect(ct, tf, l2);
+  const tfD = mode === 'da' ? -1 : tf;
+  const tip = $('tip'); tip.hidden = true;
+  if (G.empty || !G.layers.length) {
+    $('stage').innerHTML = `<div class="empty">${mode === 'da' ? `No edge in ${ct} has |ΔA| ≥ ${DA_FLAT} from a source with activity ≥ ${MINACT}.` : G.daNone ? `No IFN-β path at this threshold, and no edge with |ΔA| ≥ ${DA_FLAT} in ${ct} leads to ${nodes[tf]} within 5 steps${G.daFar ? ` (${G.daFar} are further away)` : ''}.` : `No path from IFN-β to ${nodes[tf]} in ${ct} uses only edges with |change| ≥ ${tau}. Pick a lower threshold to see weaker routes.`}</div>`;
+    SHOWN = []; $('summary').innerHTML = mode === 'da' ? `<span>Edges with |ΔA| ≥ ${DA_FLAT} in ${ct} <b>0</b> (all are below the 0.02 cutoff)</span>` : summary(ct, tf, []); $('etab').innerHTML = ''; return;
+  }
+  const R = 30, gapX = 20, perRow = 12, rowH = 2 * R + 30, layerGap = 58;
+  const W = Math.max(760, Math.min(perRow, Math.max(...G.layers.map(l => l.nodes.length))) * (2 * R + gapX) + 80);
+  const pos = {}, layerOf = {}, labelsY = []; let y = 30;
+  G.layers.forEach((L, li) => {
+    if (li === G.layers.length - 1) y += 20;
+    labelsY.push([L.label, y + 4]); y += 16;
+    const n = L.nodes.length;
+    L.nodes.forEach((s, i) => { const row = Math.floor(i / perRow), k = Math.min(perRow, n - row * perRow), j = i % perRow, span = k * (2 * R + gapX) - gapX;
+      pos[s] = [W / 2 - span / 2 + R + j * (2 * R + gapX), y + R + row * rowH]; layerOf[s] = li + row * 0.001; });
+    y += Math.ceil(n / perRow) * rowH + layerGap;
+  });
+  const H = y - layerGap + 24;
+  const maxAbs = Math.max(1e-6, ...G.edges.map(x => Math.abs(val(x))));
+  const width = d => 1.1 + 5.5 * Math.sqrt(Math.abs(d) / maxAbs);
+  let svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Signaling into ${nodes[tf]} in ${ct}">`;
+  svg += `<defs>${['up', 'down', 'flat'].map(k => `<marker id="ar-${k}" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="${css('--' + k)}"/></marker>`).join('')}</defs>`;
+  labelsY.forEach(([t, yy]) => svg += `<text class="layerlbl" x="16" y="${yy}">${t}</text>`);
+  const rim = (cx, cy, px, py, pad) => { const th = Math.atan2(py - cy, (px - cx) || 0.001); return [cx + (R + pad) * Math.cos(th), cy + (R + pad) * Math.sin(th)]; };
+  const edgeSvg = (x, i) => {
+    const [sx, sy] = pos[x.s], [tx, ty] = pos[x.t];
+    const fwd = layerOf[x.t] > layerOf[x.s] + 0.5 || (Math.floor(layerOf[x.t]) > Math.floor(layerOf[x.s]));
+    let d;
+    if (fwd) { const [bx, by] = rim(sx, sy, tx, ty, 0), [ex, ey] = rim(tx, ty, sx, sy, 2), my = (by + ey) / 2;
+      d = `M${bx},${by} C${bx},${my} ${ex + (ex - tx) * 1.2},${ey + (ey - ty) * 1.2} ${ex},${ey}`; }
+    else { const side = tx >= sx ? 1 : -1, bow = 50 + Math.abs(tx - sx) * 0.15; const [bx, by] = [sx + side * R * 0.7, sy - R * 0.7], [ex, ey] = [tx - side * R * 0.7, ty - R * 0.7 - 2];
+      d = `M${bx},${by} C${bx},${by - bow} ${ex},${ey - bow} ${ex},${ey}`; }
+    const v = val(x), k = Math.abs(v) < flatT() ? 'flat' : (v > 0 ? 'up' : 'down');
+    return `<path class="edge" d="${d}" stroke="${colorOf(v, flatT())}" stroke-width="${width(k === 'flat' && CB === 'dA' ? 0 : v).toFixed(2)}" stroke-opacity="${fwd ? (k === 'flat' ? .5 : .8) : .4}" ${fwd ? '' : 'stroke-dasharray="5 4"'} marker-end="url(#ar-${k})"/><path class="hit" d="${d}" data-e="${i}"/>`;
+  };
+  G.edges.map((x, i) => i).sort((a, b) => Math.abs(G.edges[a].d) - Math.abs(G.edges[b].d)).forEach(i => svg += edgeSvg(G.edges[i], i));
+  const nodeDelta = s => D.h_stim[ct][s] - D.h_ctrl[ct][s];
+  const shown = Object.keys(pos).map(Number); SHOWN = shown;
+  const maxN = Math.max(1e-6, ...shown.map(s => Math.abs(nodeDelta(s))));
+  const fillOf = s => { const v = nodeDelta(s), a = Math.min(1, Math.abs(v) / maxN); if (Math.abs(v) < FLAT) return css('--node'); const c = v > 0 ? css('--up') : css('--down'); return `color-mix(in srgb, ${c} ${Math.round(12 + 55 * a)}%, ${css('--node')})`; };
+  shown.forEach(s => {
+    const [x, yy] = pos[s], isTF = s === tfD, nm = nodes[s], fs = Math.max(7.5, Math.min(13, (2 * R - 8) / (nm.length * 0.56)));
+    svg += `<g data-n="${s}">${tfPos.has(s) ? (mismatch(ct, s) ? `<circle cx="${x}" cy="${yy}" r="${R + 3.5}" fill="none" stroke="${css('--warn')}" stroke-width="3.5" stroke-dasharray="6 4"/><g transform="translate(${x + R * 0.78},${yy - R * 0.78})"><circle r="9" fill="${css('--warn')}"/><text y="4.5" text-anchor="middle" font-size="13" font-weight="700" fill="#fff" style="pointer-events:none">≠</text></g>` : `<circle cx="${x}" cy="${yy}" r="${R + 3.5}" fill="none" stroke="${css('--hl')}" stroke-width="3.5"/>`) : ''}<circle cx="${x}" cy="${yy}" r="${R}" fill="${isTF ? css('--tf') : fillOf(s)}" stroke="${isTF ? css('--tf') : (s === LIG ? css('--fg') : css('--fg3'))}" stroke-width="${isTF ? 0 : (s === LIG ? 2 : 1)}"/>`;
+    svg += `<text class="nlabel" x="${x}" y="${yy + fs * 0.35}" text-anchor="middle" font-size="${fs.toFixed(1)}" fill="${isTF ? css('--tfText') : css('--fg')}">${nm}</text></g>`;
+  });
+  $('stage').innerHTML = svg + '</svg>';
+
+  const show = (html, ev) => { tip.innerHTML = html; tip.hidden = false; move(ev); };
+  const move = ev => { const pad = 14, w = tip.offsetWidth, h = tip.offsetHeight; let x = ev.clientX + pad, yy = ev.clientY + pad; if (x + w > innerWidth - 8) x = ev.clientX - w - pad; if (yy + h > innerHeight - 8) yy = ev.clientY - h - pad; tip.style.left = x + 'px'; tip.style.top = yy + 'px'; };
+  $('stage').querySelectorAll('.hit').forEach(p => {
+    const x = G.edges[+p.dataset.e], vis = p.previousSibling;
+    p.addEventListener('mouseenter', ev => { vis.classList.add('hov'); show(`<div class="t">${nodes[x.s]} → ${nodes[x.t]}</div><div class="big" style="color:${colorOf(val(x), flatT())}">${CB === 'dA' ? 'ΔA ' + fmt(x.dA) : fmt(x.d)}</div><table>${CB === 'dA' ? `<tr><td>IFN-β change in signal</td><td>${fmt(x.d)}</td></tr>` : ''}
+      <tr><td>Signal without IFN-β</td><td>${fmtU(x.f0)}</td></tr><tr><td>Signal with IFN-β</td><td>${fmtU(x.f1)}</td></tr>
+      <tr><td>Edge weight A + ΔA</td><td>${fmtU(x.w)}</td></tr><tr><td>shared A</td><td>${fmtU(x.A)}</td></tr><tr><td>ΔA (${ct})</td><td>${fmt(x.dA)}</td></tr>
+      <tr><td>${nodes[x.s]} activity</td><td>${x.h0.toFixed(3)} → ${x.h1.toFixed(3)}</td></tr></table>`, ev); });
+    p.addEventListener('mousemove', move);
+    p.addEventListener('mouseleave', () => { vis.classList.remove('hov'); tip.hidden = true; });
+  });
+  $('stage').querySelectorAll('g[data-n]').forEach(g => {
+    const s = +g.dataset.n;
+    g.addEventListener('mouseenter', ev => show(`<div class="t">${nodes[s]}</div><table><tr><td colspan="2" style="color:var(--fg3);font-size:11px;text-transform:uppercase;letter-spacing:.06em">Model node activity</td></tr><tr><td>No ligand</td><td>${D.h_ctrl[ct][s].toFixed(4)}</td></tr><tr><td>+ IFN-β</td><td>${D.h_stim[ct][s].toFixed(4)}</td></tr><tr><td>Change</td><td>${fmt(nodeDelta(s))}</td></tr><tr><td>Inputs in network</td><td>${inc[s].length}</td></tr>${predRows(ct, s)}${measRows(ct, s)}</table>`, ev));
+    g.addEventListener('mousemove', move);
+    g.addEventListener('mouseleave', () => tip.hidden = true);
+  });
+  $('summary').innerHTML = G.da ? (() => { const sorted = [...G.edges].sort((a, b) => Math.abs(b.dA) - Math.abs(a.dA)); const pos_ = G.edges.filter(x => x.dA > 0).length;
+    return `<span>Edges with |ΔA| ≥ ${DA_FLAT} in ${ct} <b>${G.edges.length}</b></span><span style="color:var(--up)">stronger <b>${pos_}</b></span><span style="color:var(--down)">weaker <b>${G.edges.length - pos_}</b></span><span>Largest <b>${nodes[sorted[0].s]} → ${nodes[sorted[0].t]} ${fmt(sorted[0].dA, 3)}</b></span><span>Typical |A| <b>${MEDA.toFixed(3)}</b></span>`; })()
+    : summary(ct, tf, G.direct, mode === 'paths' ? shown.length : null) + (G.daAdded != null ? `<span>ΔA edges (|ΔA| ≥ ${DA_FLAT}) leading to ${nodes[tf]} <b>${G.daAdded}</b>${G.daFar ? ` · ${G.daFar} more are over 5 steps away and not drawn` : ''}</span>` : '');
+  let h = `<tr><th>Edge</th><th class="n">Change</th><th class="n">Signal no ligand → IFN-β</th><th class="n">A + ΔA</th><th class="n">ΔA (${ct})</th><th>Direction</th></tr>`;
+  [...G.edges].sort((a, b) => (b.t === tf) - (a.t === tf) || Math.abs(val(b)) - Math.abs(val(a))).forEach(x => {
+    const k = CB === 'dA' ? (Math.abs(x.dA) < DA_FLAT ? ['flat', 'ΔA ≈ 0'] : (x.dA > 0 ? ['up', 'stronger'] : ['down', 'weaker'])) : (Math.abs(x.d) < FLAT ? ['flat', '≈ 0'] : (x.d > 0 ? ['up', 'up'] : ['down', 'down']));
+    h += `<tr><td>${nodes[x.s]} → ${nodes[x.t]}</td><td class="n" style="color:var(--${k[0] === 'flat' ? 'fg2' : k[0]})">${fmt(x.d)}</td><td class="n">${fmtU(x.f0, 3)} → ${fmtU(x.f1, 3)}</td><td class="n">${fmtU(x.w, 3)}</td><td class="n">${fmt(x.dA, 3)}</td><td><span class="pill" style="color:var(--${k[0] === 'flat' ? 'fg3' : k[0]})">${k[1]}</span></td></tr>`;
+  });
+  $('etab').innerHTML = h;
+}
+function summary(ct, tf, direct, nShown) {
+  const d = D.h_stim[ct][tf] - D.h_ctrl[ct][tf];
+  const up = direct.filter(x => x.d >= FLAT).length, dn = direct.filter(x => x.d <= -FLAT).length;
+  const mm = measured(ct, tf), pp = predicted(ct, tf);
+  const tfsShown = SHOWN.filter(s => tfPos.has(s) && mismatch(ct, s) !== null), mis = tfsShown.filter(s => mismatch(ct, s));
+  const misTxt = tfsShown.length ? `<span style="color:var(--warn)">TFs on page disagreeing with decoupleR <b>${mis.length} of ${tfsShown.length}</b>${mis.length ? ' (' + mis.map(s => nodes[s]).join(', ') + ')' : ''}</span>` : '';
+  return (mm ? `<span>Inferred ${nodes[tf]} activity (decoupleR) <b>${mm.c.toFixed(2)} → ${mm.s.toFixed(2)}</b> (${fmt(mm.d, 2)})</span>` : '') + (pp ? `<span>Model predicted <b>${pp.c.toFixed(2)} → ${pp.s.toFixed(2)}</b> (${fmt(pp.d, 2)})</span>` : '') + `<span>Model ${nodes[tf]} node <b>${D.h_ctrl[ct][tf].toFixed(3)} → ${D.h_stim[ct][tf].toFixed(3)}</b> (${fmt(d, 3)})</span>` +
+    (nShown != null ? `<span>Proteins between IFN-β and ${nodes[tf]} <b>${nShown - 2}</b></span>` : '') +
+    `<span>Edges into ${nodes[tf]} shown <b>${direct.length}</b></span><span style="color:var(--up)">up <b>${up}</b></span><span style="color:var(--down)">down <b>${dn}</b></span>` + misTxt;
+}
+// Picking a TF while the cell-type ΔA view is open switches back to the TF view.
+$('tf').addEventListener('change', () => { if ($('mode').value === 'da') { $('mode').value = 'paths'; } });
+['ct', 'tf', 'mode', 'tau', 'l2', 'colorby', 'minact'].forEach(id => $(id).addEventListener('change', render));
+render();
+window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', render);
+new MutationObserver(render).observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme']});
+</script>
